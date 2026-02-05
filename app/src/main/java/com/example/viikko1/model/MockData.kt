@@ -1,4 +1,4 @@
-package com.example.viikko1.domain
+package com.example.viikko1.model
 import java.time.LocalDate
 
 val mockData = listOf(
@@ -23,7 +23,7 @@ val mockData = listOf(
         title = "Peru tilaus",
         description = "disney+",
         priority = 1,
-        dueDate = LocalDate.now().plusDays(11),
+        dueDate = LocalDate.now().plusDays(2),
         done = false
     ),
     Task(
@@ -31,7 +31,7 @@ val mockData = listOf(
         title = "Korjaa auto",
         description = "Vaihda hehkut",
         priority = 2,
-        dueDate =LocalDate.now().plusDays(4),
+        dueDate =LocalDate.now().plusDays(3),
         done = false
     ),
     Task(
@@ -39,7 +39,7 @@ val mockData = listOf(
         title = "Siivoa",
         description = "Imuroi ja vie roskat",
         priority = 2,
-        dueDate = LocalDate.now().plusDays(1),
+        dueDate = LocalDate.now().plusDays(3),
         done = false
     ),
     )
