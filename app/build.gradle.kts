@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -42,10 +43,17 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.room.common.jvm)
     val navVersion = "2.9.7"
+    val room_version = "2.6.1"
+    implementation("androidx.room:room-runtime:$room_version")  // Room-ydin
+    implementation("androidx.room:room-ktx:$room_version")      // Kotlin-laajennukset (korutiini-tuki)
+    ksp("androidx.room:room-compiler:$room_version")            // Generoi koodin käännösaikana
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation("androidx.navigation:navigation-compose:$navVersion")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

@@ -1,24 +1,23 @@
-
 package com.example.viikko1.view
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import com.example.viikko1.model.Task
+import com.example.viikko1.data.model.TaskEntity
 
 @Composable
 fun DetailDialog(
-    task: Task,
+    task: TaskEntity,
     onDismiss: () -> Unit,
-    onDelete: (Int) -> Unit,
-    onSave: (Task) -> Unit
+    onDelete: (TaskEntity) -> Unit,
+    onSave: (TaskEntity) -> Unit
 ) {
     var title by remember { mutableStateOf(task.title) }
     var description by remember { mutableStateOf(task.description) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit task") },
+        title = { Text("Edit Task") },
         text = {
             Column {
                 OutlinedTextField(
@@ -41,7 +40,7 @@ fun DetailDialog(
             }
         },
         dismissButton = {
-            Button(onClick = { onDelete(task.id) }) {
+            Button(onClick = { onDelete(task) }) {
                 Text("Delete")
             }
         }

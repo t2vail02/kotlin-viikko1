@@ -1,47 +1,57 @@
 package com.example.viikko1.viewmodel
 
-import androidx.lifecycle.ViewModel
-import com.example.viikko1.model.Task
-import com.example.viikko1.model.mockData
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.viikko1.data.local.AppDatabase
+import com.example.viikko1.data.model.TaskEntity
+import com.example.viikko1.data.repository.TaskRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class TaskViewModel : ViewModel() {
+class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _tasks = MutableStateFlow<List<Task>>(mockData)
-    val tasks: StateFlow<List<Task>> = _tasks
+    private val dao = AppDatabase.getDatabase(application).taskDao()
+    private val repository = TaskRepository(dao)
 
-    private val _selectedTask = MutableStateFlow<Task?>(null)
-    val selectedTask: StateFlow<Task?> = _selectedTask
+    val tasks: StateFlow<List<TaskEntity>> = repository.allTasks
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val addTaskDialogVisible = MutableStateFlow<Boolean>(false)
+    private val _selectedTask = MutableStateFlow<TaskEntity?>(null)
+    val selectedTask: StateFlow<TaskEntity?> = _selectedTask
+
+    val addTaskDialogVisible = MutableStateFlow(false)
 
     fun openTask(id: Int) {
-        val task = _tasks.value.find { it.id == id }
-        _selectedTask.value = task
-    }
-
-    fun addTask(task: Task) {
-        _tasks.value += task
-
-    }
-
-    fun toggleDone(id: Int) {
-        _tasks.value = _tasks.value.map {
-            if (it.id == id) it.copy(done = !it.done) else it
+        viewModelScope.launch {
+            _selectedTask.value = dao.getTaskById(id)
         }
     }
 
-    fun removeTask(id: Int) {
-        _tasks.value = _tasks.value.filter { it.id != id }
+    fun addTask(title: String, description: String) {
+        viewModelScope.launch {
+            repository.insert(TaskEntity(title = title, description = description))
+        }
     }
 
+    fun toggleDone(task: TaskEntity) {
+        viewModelScope.launch {
+            repository.toggleCompleted(task)
+        }
+    }
 
+    fun removeTask(task: TaskEntity) {
+        viewModelScope.launch {
+            repository.delete(task)
+        }
+    }
 
-    fun updateTask(updated: Task) {
-        _tasks.value = _tasks.value.map {
-            if (it.id == updated.id) updated else it
+    fun updateTask(task: TaskEntity) {
+        viewModelScope.launch {
+            repository.update(task)
         }
         _selectedTask.value = null
     }
